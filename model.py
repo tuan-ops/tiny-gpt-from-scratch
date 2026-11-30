@@ -79,8 +79,14 @@ def get_array_shape(arr):
     arr = np.asarray(arr)
     return arr.shape
 
-# Step 10 - get_array_dtype (not yet solved)
-# TODO: implement
+# Step 10 - get_array_dtype
+import numpy as np
+
+def get_array_dtype(arr):
+    """Return the dtype of a NumPy array."""
+    # TODO: return the dtype attribute of arr
+    arr = np.asarray(arr)
+    return arr.dtype
 
 # Step 11 - make_2d_zeros (not yet solved)
 # TODO: implement
