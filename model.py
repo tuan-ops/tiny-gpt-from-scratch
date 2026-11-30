@@ -352,8 +352,19 @@ def sample_random_batch_offsets(data_len, block_size, batch_size, rng):
         raise ValueError("data_len must be greater than block_size")
     return rng.integers(low=0, high=max_start, size=batch_size)
 
-# Step 42 - stack_x_batch (not yet solved)
-# TODO: implement
+# Step 42 - stack_x_batch
+import numpy as np
+
+def stack_x_batch(data, offsets, block_size):
+    """Stack per-offset X windows into a 2D batch matrix of shape (B, block_size)."""
+    # TODO: for each offset, take a length-block_size slice of data and stack them as rows
+    offsets = np.asarray(offsets)
+    batch_size = len(offsets)
+    res = []
+    for i in offsets:
+        res.append(data[i:i+block_size])
+    res = np.asarray(res)
+    return res
 
 # Step 43 - stack_y_batch (not yet solved)
 # TODO: implement
