@@ -488,8 +488,14 @@ def average_nll(p_matrix, data):
     T = len(data)
     return 1/(T-1) * sum_negative_log_probs(p_matrix, data)
 
-# Step 57 - initialize_w_random (not yet solved)
-# TODO: implement
+# Step 57 - initialize_w_random
+import numpy as np
+
+def initialize_w_random(vocab_size, rng):
+    """Return a (vocab_size, vocab_size) float64 matrix of N(0,1) samples drawn from rng."""
+    # TODO: sample a (vocab_size, vocab_size) array of standard normal values using rng
+    W = rng.normal(loc=0, scale=1, size=(vocab_size, vocab_size))
+    return W
 
 # Step 58 - scale_w_small (not yet solved)
 # TODO: implement
