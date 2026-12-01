@@ -572,8 +572,18 @@ def cross_entropy_loss(probs, targets):
     cel = - 1/(len(targets)) * np.sum(array_log(res))
     return cel
 
-# Step 66 - derive_dlogits_on_paper (not yet solved)
-# TODO: implement
+# Step 66 - derive_dlogits_on_paper
+def derive_dlogits_on_paper():
+    """Return a string summarizing the derivation of dL/dlogits for mean cross-entropy."""
+    return (
+        "Let z be the logits, p = softmax(z), and y = onehot(targets). "
+        "The mean cross-entropy loss is L = -(1/B) * sum(y * log(p)). "
+        "Substituting softmax gives L = (1/B) * sum over samples of "
+        "[log(sum(exp(z))) - sum(y * z)]. "
+        "Differentiating with respect to each logit gives "
+        "dL/dz_ij = (p_ij - y_ij) / B. "
+        "Therefore, dL/dlogits = (probs - onehot(targets)) / B"
+    )
 
 # Step 67 - compute_dlogits (not yet solved)
 # TODO: implement
