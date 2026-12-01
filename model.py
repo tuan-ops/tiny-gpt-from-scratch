@@ -552,8 +552,15 @@ def logits_to_probs_rowwise(logits):
     probs = stable_softmax_2d_rowwise(logits)
     return probs
 
-# Step 64 - gather_correct_token_probs (not yet solved)
-# TODO: implement
+# Step 64 - gather_correct_token_probs
+def gather_correct_token_probs(probs, targets):
+    """Return probs[i, targets[i]] for each i, shape (B,)."""
+    # TODO: pick out the probability assigned to the correct next token for each batch row
+    res = []
+    for i in range (len(targets)):
+        res.append(probs[i, targets[i]])
+    res = np.asarray(res)
+    return res
 
 # Step 65 - cross_entropy_loss (not yet solved)
 # TODO: implement
