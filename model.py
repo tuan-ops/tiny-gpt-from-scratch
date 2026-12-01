@@ -562,8 +562,15 @@ def gather_correct_token_probs(probs, targets):
     res = np.asarray(res)
     return res
 
-# Step 65 - cross_entropy_loss (not yet solved)
-# TODO: implement
+# Step 65 - cross_entropy_loss
+import numpy as np
+
+def cross_entropy_loss(probs, targets):
+    """Mean negative log-likelihood over a batch."""
+    # TODO: gather correct-token probs, take log, average the negatives
+    res = gather_correct_token_probs(probs, targets)
+    cel = - 1/(len(targets)) * np.sum(array_log(res))
+    return cel
 
 # Step 66 - derive_dlogits_on_paper (not yet solved)
 # TODO: implement
