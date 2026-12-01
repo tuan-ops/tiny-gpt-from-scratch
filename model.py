@@ -793,8 +793,13 @@ def layernorm_forward_variance(x, mean):
     var = 1/D * sum_keepdims((x - mean)**2, axis=-1)
     return var
 
-# Step 86 - layernorm_forward_normalize (not yet solved)
-# TODO: implement
+# Step 86 - layernorm_forward_normalize
+import numpy as np
+
+def layernorm_forward_normalize(x, mean, var, eps):
+    """Normalize each row of x to zero mean and unit variance."""
+    # TODO: subtract the per-row mean and divide by sqrt(var + eps)
+    return (x - mean) / np.sqrt(var + eps)
 
 # Step 87 - layernorm_forward_affine (not yet solved)
 # TODO: implement
