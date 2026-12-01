@@ -505,8 +505,16 @@ def scale_w_small(w_matrix, scale):
     # TODO: return a new array equal to w_matrix multiplied by scale
     return w_matrix * scale
 
-# Step 59 - one_hot_encode_batch (not yet solved)
-# TODO: implement
+# Step 59 - one_hot_encode_batch
+import numpy as np
+
+def one_hot_encode_batch(ids, vocab_size):
+    """Convert a 1D array of token ids into a (N, vocab_size) one-hot matrix."""
+    # TODO: allocate an (N, vocab_size) zero matrix and set one 1 per row at ids[i]
+    one_hot_matrix  = np.zeros((len(ids), vocab_size), dtype=np.float32)
+    for i in range(len(ids)):
+        one_hot_matrix[i][ids[i]] = 1.0
+    return one_hot_matrix
 
 # Step 60 - forward_logits_onehot (not yet solved)
 # TODO: implement
