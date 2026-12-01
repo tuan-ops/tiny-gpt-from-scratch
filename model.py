@@ -497,8 +497,13 @@ def initialize_w_random(vocab_size, rng):
     W = rng.normal(loc=0, scale=1, size=(vocab_size, vocab_size))
     return W
 
-# Step 58 - scale_w_small (not yet solved)
-# TODO: implement
+# Step 58 - scale_w_small
+import numpy as np
+
+def scale_w_small(w_matrix, scale):
+    """Return w_matrix scaled by the given small factor."""
+    # TODO: return a new array equal to w_matrix multiplied by scale
+    return w_matrix * scale
 
 # Step 59 - one_hot_encode_batch (not yet solved)
 # TODO: implement
