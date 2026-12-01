@@ -536,8 +536,15 @@ def observe_lookup_equivalence(w, ids):
         'index_result': index_result
     }
 
-# Step 62 - forward_logits_lookup (not yet solved)
-# TODO: implement
+# Step 62 - forward_logits_lookup
+def forward_logits_lookup(w, ids):
+    """Return logits (B, V) by gathering rows of w at positions ids."""
+    # TODO: return the logits for a batch of token ids by direct row lookup into W.
+    logits = []
+    for i in range(len(ids)):
+        logits.append(w[ids[i]])
+    logits = np.asarray(logits)
+    return logits
 
 # Step 63 - logits_to_probs_rowwise (not yet solved)
 # TODO: implement
