@@ -643,8 +643,24 @@ def run_one_training_step(w, ids, targets, learning_rate):
         "loss": cel
     }
 
-# Step 72 - train_neural_bigram_loop (not yet solved)
-# TODO: implement
+# Step 72 - train_neural_bigram_loop
+def train_neural_bigram_loop(w, data, block_size, batch_size, learning_rate, num_steps, log_every):
+    """Run the neural bigram training loop and return {'w', 'loss_history'}."""
+    # TODO: repeatedly sample a batch, run one training step, and log loss every log_every steps
+    rng = np.random.default_rng(seed=42)
+    history_loss = []
+    for step in range(num_steps):
+        x_batch, y_batch = get_batch(data, block_size, batch_size, rng)
+        x_batch = x_batch.reshape(-1)
+        y_batch = y_batch.reshape(-1)
+        res = run_one_training_step(w, x_batch, y_batch, learning_rate)
+        if step % log_every == 0:
+            history_loss.append(res['loss'])
+        w = res['w']
+    return {
+        'w': w,
+        'loss_history': history_loss
+    }
 
 # Step 73 - sample_from_neural_bigram (not yet solved)
 # TODO: implement
