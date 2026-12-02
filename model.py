@@ -1177,7 +1177,7 @@ import numpy as np
 def transpose_heads_to_front(x_heads):
     """Transpose (B, T, n_heads, d_head) to (B, n_heads, T, d_head)."""
     # TODO: move the heads axis in front of the time axis
-    return x.transpose(0, 2, 1, 3)
+    return x.swapaxes(1, 2)
 
 # Step 121 - get_multihead_n_heads
 def get_multihead_n_heads(config):
@@ -1225,8 +1225,11 @@ def multihead_weighted_sum(weights, v_heads):
     # TODO: combine attention weights with values across heads
     return np.matmul(weights, v_heads)
 
-# Step 126 - transpose_heads_to_back (not yet solved)
-# TODO: implement
+# Step 126 - transpose_heads_to_back
+def transpose_heads_to_back(x_heads):
+    # TODO: move the heads axis back so the result has shape (B, T, n_heads, d_head).
+    y = x_heads.copy()
+    return y.swapaxes(1, 2)
 
 # Step 127 - get_multihead_output_sequence_length (not yet solved)
 # TODO: implement
