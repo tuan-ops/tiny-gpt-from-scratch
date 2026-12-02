@@ -931,8 +931,17 @@ def add_token_and_positional_embeddings(token_emb, pos_emb):
     # TODO: combine token and positional embeddings into a single (B,T,d_model) tensor
     return np.add(token_emb, pos_emb)
 
-# Step 98 - embedding_sum_backward (not yet solved)
-# TODO: implement
+# Step 98 - embedding_sum_backward
+def embedding_sum_backward(d_out):
+    """Backprop through H = token_emb + pos_emb (with broadcasting over batch)."""
+    # TODO: route d_out to both branches, reducing over the batch axis for pos_emb.
+    d_token_emb = d_out 
+    d_pos_emb = sum_axis0(d_out)
+    grads = {
+        'd_token_emb': d_token_emb,
+        'd_pos_emb': d_pos_emb
+    }
+    return grads
 
 # Step 99 - create_qkv_projections (not yet solved)
 # TODO: implement
