@@ -1177,7 +1177,7 @@ import numpy as np
 def transpose_heads_to_front(x_heads):
     """Transpose (B, T, n_heads, d_head) to (B, n_heads, T, d_head)."""
     # TODO: move the heads axis in front of the time axis
-    return x.swapaxes(1, 2)
+    return x_heads.swapaxes(1, 2)
 
 # Step 121 - get_multihead_n_heads
 def get_multihead_n_heads(config):
