@@ -835,8 +835,34 @@ def layernorm_backward_divide_std(dy, cache):
     dstd = (dy / np.sqrt(cache["var"] + cache["eps"]))
     return dstd
 
-# Step 90 - layernorm_backward_full (not yet solved)
-# TODO: implement
+# Step 90 - layernorm_backward_full
+import numpy as np
+
+def layernorm_backward_full(dy, cache):
+    """Full LayerNorm backward. Return {'dx', 'dgamma', 'dbeta'}."""
+
+    c = cache["x"] - cache["mean"]
+    D = cache["x"].shape[-1]
+    dx_hat = dy * cache["gamma"]
+
+    dgamma = np.sum(cache["x_hat"] * dy, axis=0)
+    dbeta = np.sum(dy, axis=0)
+    std = np.sqrt(cache["var"] + cache["eps"])
+    d_1 = dx_hat / std
+    d_std = -np.sum(
+        dx_hat * c / std**2,
+        axis=-1,
+        keepdims=True
+    )
+    d_var = d_std / (2 * std)
+    d2 = d_var * 2 * c / D
+    dc = d_1 + d2
+    dx = -np.sum(dc, axis=-1, keepdims=True) / D + dc
+    return {
+        "dx": dx,
+        "dgamma": dgamma,
+        "dbeta": dbeta
+    }
 
 # Step 91 - layernorm_backward_implementation (not yet solved)
 # TODO: implement
