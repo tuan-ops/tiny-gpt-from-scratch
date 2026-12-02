@@ -1228,8 +1228,7 @@ def multihead_weighted_sum(weights, v_heads):
 # Step 126 - transpose_heads_to_back
 def transpose_heads_to_back(x_heads):
     # TODO: move the heads axis back so the result has shape (B, T, n_heads, d_head).
-    y = x_heads.copy()
-    return y.swapaxes(1, 2)
+    return x_heads.swapaxes(1, 2)
 
 # Step 127 - get_multihead_output_sequence_length (not yet solved)
 # TODO: implement
