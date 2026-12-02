@@ -828,8 +828,12 @@ def layernorm_backward_subtract_mean(dy, cache):
     dx = dy - np.mean(dy, axis=-1, keepdims=True)
     return dx
 
-# Step 89 - layernorm_backward_divide_std (not yet solved)
-# TODO: implement
+# Step 89 - layernorm_backward_divide_std
+def layernorm_backward_divide_std(dy, cache):
+    """Propagate dy through the divide-by-std step of LayerNorm."""
+    # TODO: propagate the upstream gradient through the divide-by-std step of LayerNorm
+    dstd = (dy / np.sqrt(cache["var"] + cache["eps"]))
+    return dstd
 
 # Step 90 - layernorm_backward_full (not yet solved)
 # TODO: implement
