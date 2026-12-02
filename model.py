@@ -1086,8 +1086,14 @@ def masked_softmax_backward(d_attn, cache):
     d_masked_scores = cache["attn"] * (d_attn - np.sum(cache["attn"] * d_attn, axis=-1, keepdims=True))
     return d_masked_scores
 
-# Step 113 - scale_scores_backward (not yet solved)
-# TODO: implement
+# Step 113 - scale_scores_backward
+import numpy as np
+
+def scale_scores_backward(d_scaled_scores, d_head):
+    """Backprop through the 1/sqrt(d_head) attention score scaling."""
+    # TODO: propagate d_scaled_scores back through the sqrt(d_head) scaling
+    d_scores = d_scaled_scores / np.sqrt(d_head)
+    return d_scores
 
 # Step 114 - qk_scores_backward (not yet solved)
 # TODO: implement
