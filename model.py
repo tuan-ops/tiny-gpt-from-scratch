@@ -967,8 +967,11 @@ def compute_query(x, w_q):
     # TODO: project x into the query space using w_q
     return np.matmul(x, w_q)
 
-# Step 101 - compute_key (not yet solved)
-# TODO: implement
+# Step 101 - compute_key
+def compute_key(x, w_k):
+    """Project x through Wk to get keys K of shape (B, T, d_head)."""
+    # TODO: project the (B, T, d_model) input through w_k to produce (B, T, d_head) keys.
+    return np.matmul(x, w_k)
 
 # Step 102 - compute_value (not yet solved)
 # TODO: implement
