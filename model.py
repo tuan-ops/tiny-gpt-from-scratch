@@ -1358,8 +1358,51 @@ def pre_layernorm_sublayer_forward(x, ln_params, sublayer_fn, sublayer_params):
         "cache": {"ln_cache": ln_cache,"sublayer_cache": sublayer_cache, "x": x}
     }
 
-# Step 138 - transformer_block_forward (not yet solved)
-# TODO: implement
+# Step 138 - transformer_block_forward
+def transformer_block_forward(x, block_params):
+    """Run one pre-LN Transformer block forward.
+
+    Args:
+        x: ndarray of shape (B, T, d_model).
+        block_params: dict with keys 'ln1', 'attn', 'ln2', 'ffn'.
+
+    Returns:
+        dict with 'y' (B, T, d_model) and 'cache' with keys
+        'attn_branch' and 'ffn_branch'.
+    """
+    # TODO: compose pre-LN attention sublayer then pre-LN FFN sublayer with residuals
+    def attn_fn(x, params):
+        result = multihead_output_projection_forward(
+        x, params["Wo"], params["bo"]
+    )
+        return {
+        "y": result["out"],
+        "cache": result["cache"]
+    }
+    def ffn_fn(x, params):
+        linear1 = ffn_linear_one_forward(x, params["w1"], params["b1"])
+        h1 = linear1["h1"]
+        a1, _ = ffn_activation_forward(h1)
+        linear2 = ffn_linear_two_forward(a1, params["w2"], params["b2"])
+        return {
+            "y": linear2["h2"],
+            "cache": {
+                "x": x,
+                "w1": params["w1"],
+                "h1": h1,
+                "a1": a1,
+                "w2": params["w2"]
+            }
+        }
+    attn_branch = pre_layernorm_sublayer_forward(x, block_params["ln1"], attn_fn, block_params["attn"])
+    ffn_branch = pre_layernorm_sublayer_forward(attn_branch["y"], block_params["ln2"], ffn_fn, block_params["ffn"])
+    return {
+        "y": ffn_branch["y"],
+        "cache": {
+            "attn_branch": attn_branch["cache"],
+            "ffn_branch": ffn_branch["cache"]
+        }
+    }
 
 # Step 139 - transformer_block_backward (not yet solved)
 # TODO: implement
