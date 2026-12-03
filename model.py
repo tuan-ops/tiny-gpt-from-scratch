@@ -1969,7 +1969,7 @@ def generation_loop_for_n_steps(params, prompt_ids, n_new_tokens, block_size, te
     # TODO: loop n_new_tokens times: crop, forward, last-step, temperature, top-k, softmax, sample, append
     for token in range(n_new_tokens):
         crop = crop_context_to_block_size(prompt_ids, block_size)
-        logits = forward_to_get_logits(params, prompt_ids)
+        logits = forward_to_get_logits(params, crop)
         logits = take_last_position_logits(logits)
         logits = apply_temperature(logits, temperature)
         logits = top_k_filter(logits, top_k)
