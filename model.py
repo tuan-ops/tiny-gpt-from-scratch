@@ -1601,8 +1601,72 @@ def full_model_forward(x_ids, model_params):
     }
     return res["logits"],  cachess
 
-# Step 146 - full_model_backward (not yet solved)
-# TODO: implement
+# Step 146 - full_model_backward
+def full_model_backward(d_logits, caches, model_params):
+    """Propagate d_logits back through LM head, final LN, blocks, and embeddings.
+
+    Args:
+        d_logits: (B, T, V) gradient w.r.t. the model output
+        caches: nested dict from full_model_forward with keys
+                'emb', 'blocks', 'ln_f', 'lm_head'
+        model_params: nested dict matching the forward's parameter tree
+
+    Returns:
+        grads: nested dict mirroring model_params with keys
+               'tok_emb', 'pos_emb', 'blocks', 'ln_f': {'gamma', 'beta'},
+               'lm_head': {'w_lm', 'b_lm'}
+    """
+    # TODO: walk the forward chain in reverse, returning a grads tree shaped like model_params
+    z = caches["lm_head"]["x"]
+    w_lm = caches["lm_head"]["w_lm"]
+    dw_lm = np.sum(z.swapaxes(-1, -2) @ d_logits, axis=0)
+    db_lm = np.sum(d_logits, axis=(0, 1))
+    d_z = d_logits @ w_lm.T
+    x_hat = caches["ln_f"]["x_hat"]
+    var = caches["ln_f"]["var"]
+    gamma = caches["ln_f"]["gamma"]
+    d_gamma = np.sum(d_z * x_hat , axis=(0, 1))
+    d_beta = np.sum(d_z, axis=(0, 1))
+    g = d_z * gamma
+    g = d_z * gamma
+    eps = caches["ln_f"].get("eps", 1e-5)
+    d_h = (
+        g
+        - g.mean(axis=-1, keepdims=True)
+        - x_hat * (g * x_hat).mean(axis=-1, keepdims=True)
+    ) / np.sqrt(var + eps)
+    d_emb, block_grads = backward_through_all_blocks(
+    d_h,
+    caches["blocks"],
+    model_params["blocks"]
+    )
+    token_ids = caches["emb"]["tok_cache"]["token_ids"]
+    d_tok_emb = np.zeros_like(model_params["tok_emb"])
+
+    np.add.at(d_tok_emb, token_ids, d_emb)
+
+    seq_len = caches["emb"]["seq_len"]
+
+    d_pos_emb = np.zeros_like(model_params["pos_emb"])
+
+    d_pos_emb[:seq_len] = d_emb.sum(axis=0)
+    grads = {
+        "tok_emb": d_tok_emb,
+        "pos_emb": d_pos_emb,
+
+        "blocks": block_grads,
+
+        "ln_f": {
+            "gamma": d_gamma,
+            "beta": d_beta
+        },
+
+        "lm_head": {
+            "w_lm": dw_lm,
+            "b_lm": db_lm
+        }
+    }
+    return grads
 
 # Step 147 - initialize_adam_moments (not yet solved)
 # TODO: implement
