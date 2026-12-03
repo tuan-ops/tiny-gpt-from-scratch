@@ -1903,8 +1903,13 @@ def encode_prompt(prompt, stoi):
     out = np.array(out)
     return out
 
-# Step 157 - crop_context_to_block_size (not yet solved)
-# TODO: implement
+# Step 157 - crop_context_to_block_size
+def crop_context_to_block_size(context_ids, block_size):
+    # TODO: keep only the most recent block_size tokens of a (1, T) context
+    _, T = context_ids.shape
+    if T <= block_size:
+        return context_ids
+    return context_ids[:, T-block_size:]
 
 # Step 158 - forward_to_get_logits (not yet solved)
 # TODO: implement
