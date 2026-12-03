@@ -1563,8 +1563,15 @@ def backward_through_all_blocks(d_y, caches, blocks):
     grads_list.reverse()
     return d_y, grads_list
 
-# Step 143 - final_layernorm_forward (not yet solved)
-# TODO: implement
+# Step 143 - final_layernorm_forward
+def final_layernorm_forward(x, gamma, beta):
+    """Apply LayerNorm to a (B, T, d_model) tensor with affine params gamma, beta.
+
+    Returns (y, cache) where cache has keys 'x', 'mean', 'var', 'x_hat', 'gamma'.
+    """
+    # TODO: normalize each (b, t) position across the d_model channels, then apply gamma/beta.
+    out = layernorm_forward_affine(x, gamma, beta, 1e-5)
+    return out["y"], out["cache"]
 
 # Step 144 - lm_head_linear_forward (not yet solved)
 # TODO: implement
