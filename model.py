@@ -1611,7 +1611,7 @@ def full_model_forward(x_ids, model_params):
     res = lm_head_linear_forward(y, model_params["lm_head"]["w_lm"], model_params["lm_head"]["b_lm"])
     caches = {
         "emb": {
-        "tok_cache": {"token_ids": token_emb},
+        "tok_cache": {"token_ids": cache["token_ids"]},
         "seq_len": x_ids.shape[1]
         },
         "blocks": model_params["blocks"],
