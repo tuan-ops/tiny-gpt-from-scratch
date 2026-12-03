@@ -1372,13 +1372,39 @@ def transformer_block_forward(x, block_params):
     """
     # TODO: compose pre-LN attention sublayer then pre-LN FFN sublayer with residuals
     def attn_fn(x, params):
+        B, T, D = x.shape
+        n_heads = params["n_heads"]
+        d_head = D // n_heads
+        q = x @ params["Wq"]
+        k = x @ params["Wk"]
+        v = x @ params["Wv"]
+
+        q = q.reshape(B, T, n_heads, d_head)
+        k = k.reshape(B, T, n_heads, d_head)
+        v = v.reshape(B, T, n_heads, d_head)
+        q = q.swapaxes(1, 2)
+        k = k.swapaxes(1, 2)
+        v = v.swapaxes(1, 2)
+        scores = (q @ k.swapaxes(-1, -2)) / np.sqrt(d_head)
+        mask = np.tril(np.ones((T, T), dtype=bool))
+        scores = np.where(mask, scores, -np.inf)
+        exp_scores = np.exp(
+            scores - scores.max(axis=-1, keepdims=True)
+        )
+
+        weights = exp_scores / exp_scores.sum(
+            axis=-1, keepdims=True
+        )
+        context = weights @ v
+        merged = context.swapaxes(1, 2).reshape(B, T, D)
         result = multihead_output_projection_forward(
-        x, params["Wo"], params["bo"]
-    )
+            merged, params["Wo"], params["bo"]
+        )
+
         return {
-        "y": result["out"],
-        "cache": result["cache"]
-    }
+            "y": result["out"],
+            "cache": result["cache"]
+        }
     def ffn_fn(x, params):
         linear1 = ffn_linear_one_forward(x, params["w1"], params["b1"])
         h1 = linear1["h1"]
@@ -1404,8 +1430,61 @@ def transformer_block_forward(x, block_params):
         }
     }
 
-# Step 139 - transformer_block_backward (not yet solved)
-# TODO: implement
+# Step 139 - transformer_block_backward
+def transformer_block_backward(d_y, cache, block_params):
+    """Backward pass for a pre-LN Transformer block.
+
+    Args:
+        d_y: upstream gradient w.r.t. block output, shape (B, T, D).
+        cache: dict from transformer_block_forward, with keys 'attn_branch' and 'ffn_branch'.
+        block_params: nested dict with keys 'ln1', 'attn', 'ln2', 'ffn'.
+
+    Returns:
+        (d_x, grads) where d_x has shape (B, T, D) and grads is a nested dict
+        with keys 'ln1', 'ln2', 'attn', 'ffn' mirroring block_params.
+    """
+    # Tip: recover x from cache['attn_branch']['x'] and call _complete_block_cache(x, block_params)
+    # to guarantee every field the backward helpers need is present, no matter what the forward saved.
+    # TODO: reverse the FFN branch then the attention branch, summing residual + sublayer gradients
+    x = cache["attn_branch"]["x"]
+    cache = _complete_block_cache(x, block_params)
+    attn_branch = cache["attn_branch"]
+    ffn_branch = cache["ffn_branch"]
+    dz2, ffn_grads = _ffn_sublayer_backward(
+        d_y,
+        ffn_branch["sublayer_cache"],
+        block_params["ffn"]
+    )
+    dh1_ffn, d_gamma2, d_beta2 = layernorm_backward_affine(
+        dz2,
+        ffn_branch["ln_cache"]
+    )
+    dh1 = d_y + dh1_ffn
+    dz1, attn_grads = _attn_sublayer_backward(
+        dh1,
+        attn_branch["sublayer_cache"],
+        block_params["attn"]
+    )
+    dx_attn, d_gamma1, d_beta1 = layernorm_backward_affine(
+        dz1,
+        attn_branch["ln_cache"]
+    )
+    dx = dh1 + dx_attn
+
+    grads = {
+        "ln1": {
+            "gamma": d_gamma1,
+            "beta": d_beta1
+        },
+        "ln2": {
+            "gamma": d_gamma2,
+            "beta": d_beta2
+        },
+        "attn": attn_grads,
+        "ffn": ffn_grads
+    }
+
+    return dx, grads
 
 # Step 140 - stack_transformer_blocks (not yet solved)
 # TODO: implement
