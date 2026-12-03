@@ -1486,8 +1486,49 @@ def transformer_block_backward(d_y, cache, block_params):
 
     return dx, grads
 
-# Step 140 - stack_transformer_blocks (not yet solved)
-# TODO: implement
+# Step 140 - stack_transformer_blocks
+import numpy as np
+
+def stack_transformer_blocks(n_layers, d_model, n_heads, d_ff):
+    """Build a list of n_layers Transformer block parameter dicts.
+
+    Each block dict has keys 'ln1', 'attn', 'ln2', 'ffn'.
+    """
+    # TODO: create n_layers initialized block parameter dicts and return them as a list
+    blocks = []
+    scale = 0.02
+    for i in range(n_layers):
+        ln1 = {
+            "gamma": np.ones(d_model),
+            "beta": np.zeros(d_model)
+        }
+        qkv_proj = create_multihead_qkv_projections(d_model, scale=0.02)
+        Wo = create_multihead_output_projection(d_model, scale)
+        attn ={
+            "Wq": qkv_proj["Wq"],
+            "Wk": qkv_proj["Wk"],
+            "Wv": qkv_proj["Wv"],
+            "Wo": Wo,
+            "bo": np.zeros(d_model)
+        }
+        ln2 = {
+            "gamma": np.ones(d_model),
+            "beta": np.zeros(d_model)
+        }
+        ffn = {
+            "W1": make_2d_random(d_model, d_ff, 1) * scale,
+            "b1": np.zeros(d_ff),
+            "W2": make_2d_random(d_ff, d_model, 2) * scale, 
+            "b2": np.zeros(d_model)
+        }
+        block = {
+            "ln1": ln1,
+            "attn": attn,
+            "ln2": ln2,
+            "ffn": ffn
+        }
+        blocks.append(block)
+    return blocks
 
 # Step 141 - forward_through_all_blocks (not yet solved)
 # TODO: implement
