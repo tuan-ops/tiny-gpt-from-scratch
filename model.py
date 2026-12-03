@@ -1978,6 +1978,10 @@ def generation_loop_for_n_steps(params, prompt_ids, n_new_tokens, block_size, te
         prompt_ids = append_token_to_sequence(prompt_ids, one_token)
     return prompt_ids
 
-# Step 166 - decode_final_sequence (not yet solved)
-# TODO: implement
+# Step 166 - decode_final_sequence
+def decode_final_sequence(generated_ids, itos):
+    """Decode a (1, T) id tensor into a string using itos."""
+    # TODO: take the single row of generated_ids and decode it into a string.
+    generated_ids = generated_ids.reshape(-1)
+    return decode_ids(generated_ids, itos)
 
