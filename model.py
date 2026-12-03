@@ -1972,7 +1972,7 @@ def generation_loop_for_n_steps(params, prompt_ids, n_new_tokens, block_size, te
         logits = forward_to_get_logits(params, prompt_ids)
         logits = take_last_position_logits(logits)
         logits = apply_temperature(logits, temperature)
-        logits = top_k_filter(logits, k)
+        logits = top_k_filter(logits, top_k)
         probs = softmax_to_probs(logits)
         one_token = sample_one_token(probs, rng)
         prompt_ids = append_token_to_sequence(prompt_ids, one_token)
