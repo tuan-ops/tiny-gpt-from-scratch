@@ -1591,16 +1591,13 @@ def full_model_forward(x_ids, model_params):
     pos_matrix = slice_positional_embedding(model_params["pos_emb"], T)
     token_emb = add_token_and_positional_embeddings(out, pos_matrix)
     x, caches = forward_through_all_blocks(token_emb, model_params["blocks"])
-    y, cache = final_layernorm_forward(x, model_params["ln_f"]["gamma"], model_params["ln_f"]["beta"])
+    y, ln_cache = final_layernorm_forward(x, model_params["ln_f"]["gamma"], model_params["ln_f"]["beta"])
     res = lm_head_linear_forward(y, model_params["lm_head"]["w_lm"], model_params["lm_head"]["b_lm"])
     caches = {
         "emb": token_emb,
         "blocks": model_params["blocks"],
-        "ln_f": model_params["ln_f"],
-        "lm_head": {
-            "x": y,
-            "w_lm": model_params["lm_head"]["w_lm"]
-        }
+        "ln_f": ln_cache,
+        "lm_head": res["cache"]
     }
     return res["logits"],  caches
 
