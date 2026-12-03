@@ -1930,8 +1930,16 @@ def apply_temperature(logits, temperature):
     # TODO: rescale logits by the temperature to sharpen or flatten sampling
     return logits / temperature
 
-# Step 161 - top_k_filter (not yet solved)
-# TODO: implement
+# Step 161 - top_k_filter
+def top_k_filter(logits, k):
+    """Return logits with all but the top-k entries per row set to -inf."""
+    # TODO: keep only the top-k logits per row, replace the rest with -inf.
+    _, T = logits.shape
+    if k > T:
+        return logits  
+    logits_sort = np.sort(logits, axis=1)[:, ::-1]
+    logits = np.where( logits <= logits_sort[:, k], float("-inf"), logits)
+    return logits
 
 # Step 162 - softmax_to_probs (not yet solved)
 # TODO: implement
