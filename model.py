@@ -1570,8 +1570,24 @@ def final_layernorm_forward(x, gamma, beta):
     Returns (y, cache) where cache has keys 'x', 'mean', 'var', 'x_hat', 'gamma'.
     """
     # TODO: normalize each (b, t) position across the d_model channels, then apply gamma/beta.
-    out = layernorm_forward_affine(x, gamma, beta, 1e-5)
-    return out["y"], out["cache"]
+    eps = 1e-5
+
+    mean = np.mean(x, axis=-1, keepdims=True)
+
+    var = np.mean((x - mean)**2, axis=-1, keepdims=True)
+
+    x_hat = (x - mean) / np.sqrt(var + eps)
+
+    y = gamma * x_hat + beta
+
+    cache = {
+        "x": x,
+        "mean": mean,
+        "var": var,
+        "x_hat": x_hat,
+        "gamma": gamma
+    }
+    return y, cache
 
 # Step 144 - lm_head_linear_forward
 def lm_head_linear_forward(x, w_lm, b_lm):
