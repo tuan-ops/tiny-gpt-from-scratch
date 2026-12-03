@@ -1947,8 +1947,13 @@ def softmax_to_probs(logits):
     # TODO: apply numerically stable row-wise softmax to the input logits
     return stable_softmax_2d_rowwise(logits)
 
-# Step 163 - sample_one_token (not yet solved)
-# TODO: implement
+# Step 163 - sample_one_token
+def sample_one_token(probs, rng):
+    """Sample one token id from probs of shape (1, vocab_size) using rng."""
+    # TODO: draw a single next-token id from the categorical distribution probs[0]
+    _, V = probs.shape
+    probs = probs.reshape(-1)
+    return rng.choice((len(probs)), p=probs)
 
 # Step 164 - append_token_to_sequence (not yet solved)
 # TODO: implement
