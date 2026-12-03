@@ -1593,13 +1593,16 @@ def full_model_forward(x_ids, model_params):
     x, caches = forward_through_all_blocks(token_emb, model_params["blocks"])
     y, cache = final_layernorm_forward(x, model_params["ln_f"]["gamma"], model_params["ln_f"]["beta"])
     res = lm_head_linear_forward(y, model_params["lm_head"]["w_lm"], model_params["lm_head"]["b_lm"])
-    cachess = {
-        "blocks": model_params["blocks"],
+    caches = {
         "emb": token_emb,
-        "lm_head": model_params["lm_head"],
-        "ln_f": model_params["ln_f"]
+        "blocks": model_params["blocks"],
+        "ln_f": model_params["ln_f"],
+        "lm_head": {
+            "x": y,
+            "w_lm": model_params["lm_head"]["w_lm"]
+        }
     }
-    return res["logits"],  cachess
+    return res["logits"],  caches
 
 # Step 146 - full_model_backward
 def full_model_backward(d_logits, caches, model_params):
@@ -1736,8 +1739,121 @@ def adam_parameter_update(param, m_hat, v_hat, lr, eps):
     param = param - lr * m_hat / (np.sqrt(v_hat) + eps)
     return param
 
-# Step 154 - wire_full_training_loop (not yet solved)
-# TODO: implement
+# Step 154 - wire_full_training_loop
+import numpy as np
+
+def wire_full_training_loop(params, train_ids, val_ids,
+                            block_size, batch_size, n_steps,
+                            lr, betas, eps):
+
+    beta1, beta2 = betas
+    rng = np.random.default_rng(42)
+
+    # 1. Initialize Adam moments
+    def zeros_tree(p):
+        if isinstance(p, dict):
+            return {k: zeros_tree(value) for k, value in p.items()}
+
+        elif isinstance(p, list):
+            return [zeros_tree(value) for value in p]
+
+        elif isinstance(p, np.ndarray):
+            return np.zeros_like(p)
+
+        return None
+
+    m = zeros_tree(params)
+    v = zeros_tree(params)
+    t = 0
+    history = []
+
+    # 2. Adam update for nested parameters
+    def adam_update_tree(p, g, m, v, t):
+
+        if isinstance(p, dict):
+            for k in g:
+                p[k], m[k], v[k] = adam_update_tree(
+                    p[k], g[k], m[k], v[k], t
+                )
+
+        elif isinstance(p, list):
+            for i in range(len(p)):
+                p[i], m[i], v[i] = adam_update_tree(
+                    p[i], g[i], m[i], v[i], t
+                )
+
+        elif isinstance(p, np.ndarray):
+
+            m = adam_update_first_moment(m, g, beta1)
+
+            v = adam_update_second_moment(v, g, beta2)
+
+            m_hat, v_hat = adam_bias_correction(
+                m, v, beta1, beta2, t
+            )
+
+            p = adam_parameter_update(
+                p, m_hat, v_hat, lr, eps
+            )
+
+        return p, m, v
+
+    # 3. Training loop
+    for step in range(n_steps):
+
+        # Sample mini-batch
+        X, Y = get_batch(
+            train_ids, block_size, batch_size, rng
+        )
+
+        # Forward
+        logits, caches = full_model_forward(X, params)
+
+        # Cross-Entropy Loss
+        B, T, V = logits.shape
+
+        z = logits.reshape(-1, V)
+        targets = Y.reshape(-1)
+
+        z = z - np.max(z, axis=-1, keepdims=True)
+
+        exp_z = np.exp(z)
+        sum_exp = exp_z.sum(axis=-1, keepdims=True)
+
+        probs = exp_z / sum_exp
+
+        rows = np.arange(B * T)
+
+        loss = np.mean(
+            np.log(sum_exp[:, 0]) - z[rows, targets]
+        )
+
+        # Cross-Entropy gradient
+        d_logits = probs.copy()
+        d_logits[rows, targets] -= 1
+        d_logits /= B * T
+
+        d_logits = d_logits.reshape(B, T, V)
+
+        # Backward
+        grads = full_model_backward(
+            d_logits, caches, params
+        )
+
+        # Adam update
+        t += 1
+
+        params, m, v = adam_update_tree(
+            params, grads, m, v, t
+        )
+
+        # Record training loss
+        history.append({
+            "step": step,
+            "train_loss": float(loss)
+        })
+
+    return params, history
 
 # Step 155 - logging_and_validation_loss (not yet solved)
 # TODO: implement
