@@ -1582,8 +1582,24 @@ def lm_head_linear_forward(x, w_lm, b_lm):
         "cache": {"x": x, "w_lm": w_lm}
     }
 
-# Step 145 - full_model_forward (not yet solved)
-# TODO: implement
+# Step 145 - full_model_forward
+def full_model_forward(x_ids, model_params):
+    """Run embeddings, all blocks, final LN, and LM head; return logits and caches."""
+    # TODO: chain token+positional embeddings, Transformer blocks, final LayerNorm, and LM head.
+    B, T = x_ids.shape
+    out, cache = token_embedding_forward(x_ids, model_params["tok_emb"])
+    pos_matrix = slice_positional_embedding(model_params["pos_emb"], T)
+    token_emb = add_token_and_positional_embeddings(out, pos_matrix)
+    x, caches = forward_through_all_blocks(token_emb, model_params["blocks"])
+    y, cache = final_layernorm_forward(x, model_params["ln_f"]["gamma"], model_params["ln_f"]["beta"])
+    res = lm_head_linear_forward(y, model_params["lm_head"]["w_lm"], model_params["lm_head"]["b_lm"])
+    cachess = {
+        "blocks": model_params["blocks"],
+        "emb": token_emb,
+        "lm_head": model_params["lm_head"],
+        "ln_f": model_params["ln_f"]
+    }
+    return res["logits"],  cachess
 
 # Step 146 - full_model_backward (not yet solved)
 # TODO: implement
