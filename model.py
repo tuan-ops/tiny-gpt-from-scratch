@@ -1345,8 +1345,18 @@ def residual_backward(d_y):
     d_s = d_y.copy()
     return d_x, d_s
 
-# Step 137 - pre_layernorm_sublayer_forward (not yet solved)
-# TODO: implement
+# Step 137 - pre_layernorm_sublayer_forward
+def pre_layernorm_sublayer_forward(x, ln_params, sublayer_fn, sublayer_params):
+    # TODO: apply LayerNorm to x, run sublayer_fn on the result, then residual-add back to x.
+    dct = layernorm_forward_affine(x, ln_params["gamma"], ln_params["beta"], ln_params.get("eps",1e-5))
+    sublayer_out = sublayer_fn(dct["y"], sublayer_params)
+    ln_cache = dct["cache"]
+    sublayer_cache = sublayer_out["cache"]
+    out = x + sublayer_out["y"]
+    return {
+        "y": out,
+        "cache": {"ln_cache": ln_cache,"sublayer_cache": sublayer_cache, "x": x}
+    }
 
 # Step 138 - transformer_block_forward (not yet solved)
 # TODO: implement
