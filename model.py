@@ -1712,8 +1712,12 @@ def adam_update_first_moment(m, grad, beta1):
     m_t = m * beta1 + (1-beta1) * grad
     return m_t
 
-# Step 151 - adam_update_second_moment (not yet solved)
-# TODO: implement
+# Step 151 - adam_update_second_moment
+def adam_update_second_moment(v_prev, grad, beta2):
+    """Update Adam's second-moment estimate v using squared gradient EMA."""
+    # TODO: blend v_prev with the squared gradient using beta2
+    v = v_prev * beta2 + (1-beta2) * grad * grad
+    return v
 
 # Step 152 - adam_bias_correction (not yet solved)
 # TODO: implement
